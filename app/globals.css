@@ -477,9 +477,22 @@ html[data-page='home'] .theme-btn { display: none; }
 }
 .viewer-head b { flex: 1; font-size: 14px; min-width: 140px; }
 .viewer-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.viewer-body { flex: 1; background: #2b2b33; }
-.viewer-body iframe { width: 100%; height: 100%; border: 0; display: block; background: #2b2b33; }
-.viewer-note { margin: 0; padding: 10px 14px; font-size: 12px; color: var(--ink-3); border-top: 1px solid var(--line); }
+.viewer-body {
+  flex: 1; overflow: auto; background: #2b2b33;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 14px;
+}
+.pdf-canvas { background: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); max-width: 100%; height: auto; }
+.viewer-state { color: #d9d6cf; font-size: 13px; padding: 24px; text-align: center; margin: 0; }
+.viewer-state a { text-decoration: underline; }
+.viewer-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px; border-top: 1px solid var(--line);
+}
+.pager { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.zoom-label { font-size: 12px; font-weight: 700; color: var(--ink-3); min-width: 42px; text-align: center; }
+.icon-btn.sm { height: 32px; padding: 0 10px; font-size: 14px; }
+.viewer-note { font-size: 11.5px; color: var(--ink-3); }
 .viewer-note a { text-decoration: underline; font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {

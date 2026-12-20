@@ -7,6 +7,11 @@ const nextConfig = {
   images: { unoptimized: true },
   trailingSlash: true,
   basePath,
+  // pdf.js ships a node-only `canvas` require that the browser build never uses.
+  webpack: (config) => {
+    config.resolve.alias = { ...(config.resolve.alias || {}), canvas: false };
+    return config;
+  },
 };
 
 export default nextConfig;
