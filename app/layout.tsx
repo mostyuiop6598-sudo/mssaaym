@@ -15,7 +15,7 @@ const notoArabic = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'مدارك — مكتبة المواد',
+  title: 'ابن EST — مكتبة المواد',
   description: 'مكتبة مذاكرة شخصية: شرح لكل محاضرة، ملخصات للقراءة، واختبار تفاعلي لكل مادة.',
 };
 
@@ -38,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="wrap topbar-inner">
             <a className="brand" href={asset('/')}>
               <span className="brand-mark">م</span>
-              <span>مدارك</span>
+              <span>ابن EST</span>
             </a>
             <span className="spacer" />
             <ThemeToggle />
@@ -47,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <footer className="wrap footer">
           مشروع شخصي للمذاكرة — اتبنى من ملفاتك: المحاضرات وبنوك الأسئلة.
+          <span className="made-by" dir="ltr">Made By Mostafa Salah</span>
         </footer>
       </body>
     </html>

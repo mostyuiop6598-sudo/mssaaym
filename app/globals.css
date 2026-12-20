@@ -623,3 +623,5 @@ h1.display em {
   .audio-row { flex-wrap: wrap; }
   .audio-player { width: 100%; }
 }
+
+.footer .made-by { display: block; margin-top: 6px; opacity: .7; font-size: .85em; letter-spacing: .01em; }

@@ -10,7 +10,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const subject = getSubject(slug);
-  return { title: subject ? `${subject.name} — مدارك` : 'مدارك' };
+  return { title: subject ? `${subject.name} — ابن EST` : 'ابن EST' };
 }
 
 export default async function SubjectPage({ params }: { params: Promise<{ slug: string }> }) {
