@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { Question, Subject, SubjectFile } from '@/data/types';
 import { icons, PlayIcon } from './Icons';
+import { asset } from '@/lib/asset';
 
 type Tab = 'lessons' | 'files' | 'read' | 'quiz';
 
@@ -194,10 +195,10 @@ function Extras({ subject }: { subject: Subject }) {
           </div>
         </div>
         <div className="extra-actions">
-          <a className="btn" href={subject.summaryPdf ?? subject.pdf} download>
+          <a className="btn" href={asset(subject.summaryPdf ?? subject.pdf)} download>
             تحميل PDF
           </a>
-          <a className="btn ghost" href={subject.summaryPdf ?? subject.pdf} target="_blank" rel="noreferrer noopener">
+          <a className="btn ghost" href={asset(subject.summaryPdf ?? subject.pdf)} target="_blank" rel="noreferrer noopener">
             افتح قبل ما تحمّل
           </a>
         </div>
@@ -222,7 +223,7 @@ function Extras({ subject }: { subject: Subject }) {
                 <span>{p.src ? p.dur ? `مدة الجزء ${p.dur}` : 'جاهز للاستماع' : 'الصوت هيتضاف هنا قريب'}</span>
               </div>
               {p.src ? (
-                <audio className="audio-player" controls preload="metadata" src={p.src} />
+                <audio className="audio-player" controls preload="metadata" src={asset(p.src)} />
               ) : (
                 <span className="audio-ph">
                   <WaveIcon />
@@ -294,7 +295,7 @@ export default function SubjectView({ subject }: { subject: Subject }) {
   return (
     <>
       <section className="sub-hero">
-        <a className="back" href="/">
+        <a className="back" href={asset('/')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -420,7 +421,7 @@ export default function SubjectView({ subject }: { subject: Subject }) {
                   <br />
                   <span>نسخة منسّقة للقراءة أو الطباعة، فيها كل محاضرة وأسئلتها.</span>
                 </div>
-                <a className="btn" href={subject.pdf} target="_blank" rel="noreferrer noopener">
+                <a className="btn" href={asset(subject.pdf)} target="_blank" rel="noreferrer noopener">
                   افتح الـ PDF
                 </a>
               </div>

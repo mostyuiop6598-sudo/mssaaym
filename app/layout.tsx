@@ -1,6 +1,18 @@
 import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 import './globals.css';
 import ThemeToggle from '@/components/ThemeToggle';
+import { asset } from '@/lib/asset';
+
+const notoArabic = localFont({
+  src: [
+    { path: '../public/fonts/NotoSansArabic-Regular.ttf', weight: '400', style: 'normal' },
+    { path: '../public/fonts/NotoSansArabic-SemiBold.ttf', weight: '600', style: 'normal' },
+    { path: '../public/fonts/NotoSansArabic-Bold.ttf', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-noto-arabic',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'مدارك — مكتبة المواد',
@@ -15,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="ar" dir="rtl" className={notoArabic.variable}>
       <body>
         <div className="aura" aria-hidden="true">
           <span />
@@ -24,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <header className="topbar">
           <div className="wrap topbar-inner">
-            <a className="brand" href="/">
+            <a className="brand" href={asset('/')}>
               <span className="brand-mark">م</span>
               <span>مدارك</span>
             </a>
