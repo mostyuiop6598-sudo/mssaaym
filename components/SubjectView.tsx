@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { Question, Subject, SubjectFile } from '@/data/types';
 import { icons, PlayIcon } from './Icons';
 import { asset } from '@/lib/asset';
+import PdfViewer from './PdfViewer';
 
 type Tab = 'lessons' | 'files' | 'read' | 'quiz';
 
@@ -180,7 +181,7 @@ function WaveIcon() {
   );
 }
 
-function Extras({ subject }: { subject: Subject }) {
+function Extras({ subject, onOpen }: { subject: Subject; onOpen: (src: string, title: string) => void }) {
   const parts = subject.audio ?? [
     { label: 'الجزء ١' }, { label: 'الجزء ٢' }, { label: 'الجزء ٣' }, { label: 'الجزء ٤' },
   ];
@@ -198,7 +199,14 @@ function Extras({ subject }: { subject: Subject }) {
           <a className="btn" href={asset(subject.summaryPdf ?? subject.pdf)} download>
             تحميل PDF
           </a>
-          <a className="btn ghost" href={asset(subject.summaryPdf ?? subject.pdf)} target="_blank" rel="noreferrer noopener">
+          <a
+            className="btn ghost"
+            href={asset(subject.summaryPdf ?? subject.pdf)}
+            onClick={(e) => {
+              e.preventDefault();
+              onOpen(subject.summaryPdf ?? subject.pdf, `ملخص ${subject.name} — PDF`);
+            }}
+          >
             افتح قبل ما تحمّل
           </a>
         </div>
@@ -284,6 +292,7 @@ export default function SubjectView({ subject }: { subject: Subject }) {
   const [tab, setTab] = useState<Tab>('lessons');
   const [openLecture, setOpenLecture] = useState<number | null>(1);
   const [openFile, setOpenFile] = useState<string | null>(null);
+  const [viewer, setViewer] = useState<{ src: string; title: string } | null>(null);
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'lessons', label: 'الدروس' },
@@ -393,7 +402,7 @@ export default function SubjectView({ subject }: { subject: Subject }) {
               />
             ) : (
               <div className="stack">
-                <Extras subject={subject} />
+                <Extras subject={subject} onOpen={(src, title) => setViewer({ src, title })} />
                 <div className="file-grid">
                   {subject.files.map((f) => (
                     <button
@@ -421,7 +430,14 @@ export default function SubjectView({ subject }: { subject: Subject }) {
                   <br />
                   <span>نسخة منسّقة للقراءة أو الطباعة، فيها كل محاضرة وأسئلتها.</span>
                 </div>
-                <a className="btn" href={asset(subject.pdf)} target="_blank" rel="noreferrer noopener">
+                <a
+                  className="btn"
+                  href={asset(subject.pdf)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setViewer({ src: subject.pdf, title: `الكتاب الكامل — ${subject.name}` });
+                  }}
+                >
                   افتح الـ PDF
                 </a>
               </div>
@@ -484,6 +500,8 @@ export default function SubjectView({ subject }: { subject: Subject }) {
           {tab === 'quiz' && <Quiz questions={subject.quiz} tint={subject.tint} />}
         </motion.div>
       </AnimatePresence>
+
+      {viewer && <PdfViewer src={viewer.src} title={viewer.title} onClose={() => setViewer(null)} />}
     </>
   );
 }
