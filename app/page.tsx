@@ -7,9 +7,9 @@ export default function HomePage() {
       <section className="hero">
         <div className="hero-papers" aria-hidden="true">
           <i style={{ top: '8%', left: '4%', transform: 'rotate(-14deg)' }} />
-          <i style={{ top: '2%', left: '26%', transform: 'rotate(9deg)', opacity: 0.10 }} />
-          <i style={{ top: '16%', right: '8%', transform: 'rotate(12deg)' }} />
-          <i style={{ top: '46%', right: '20%', transform: 'rotate(-8deg)', opacity: 0.09 }} />
+          <i style={{ top: '1%', left: '30%', transform: 'rotate(9deg)', opacity: 0.09 }} />
+          <i style={{ top: '10%', right: '2%', transform: 'rotate(12deg)', opacity: 0.13 }} />
+          <i style={{ bottom: '6%', right: '26%', transform: 'rotate(-8deg)', opacity: 0.08 }} />
           <i style={{ bottom: '-6%', left: '14%', transform: 'rotate(6deg)', opacity: 0.08 }} />
           <i style={{ bottom: '2%', right: '3%', transform: 'rotate(-18deg)', opacity: 0.11 }} />
         </div>
@@ -19,7 +19,9 @@ export default function HomePage() {
             فصل أول — خمس مواد
           </span>
           <h1>
-            كل موادك في مكان واحد، <em>ومرتّبة للمراجعة</em>
+            كل موادك في مكان واحد،
+            <br />
+            <em>ومرتّبة للمراجعة</em>
           </h1>
           <p className="lede">
             شرح لكل محاضرة، ملخص للقراءة والتحميل، ملخصات صوتية تسمعها في الطريق، وامتحان تفاعلي بإجابات

@@ -192,7 +192,7 @@ function FileReader({ file, subject, onBack }: { file: SubjectFile; subject: Sub
 
 export default function SubjectView({ subject }: { subject: Subject }) {
   const [mode, setMode] = useState<'page' | 'quiz'>('page');
-  const [openLec, setOpenLec] = useState<number | null>(1);
+  const [openLec, setOpenLec] = useState<number | null>(null);
   const [allQuestions, setAllQuestions] = useState(false);
   const [openFile, setOpenFile] = useState<string | null>(null);
   const [viewer, setViewer] = useState<{ src: string; title: string } | null>(null);
