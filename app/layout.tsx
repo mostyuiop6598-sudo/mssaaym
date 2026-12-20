@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="topbar">
           <div className="wrap topbar-inner">
             <a className="brand" href={asset('/')}>
-              <span className="brand-mark">م</span>
+              <span className="brand-mark">MO</span>
               <span>ابن EST</span>
             </a>
             <span className="spacer" />

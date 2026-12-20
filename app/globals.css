@@ -114,7 +114,11 @@ button { font-family: inherit; }
   background: linear-gradient(135deg, #6b5cff, #00c4cc 55%, #ff8ab4);
   box-shadow: 0 6px 18px rgba(107, 92, 255, 0.35);
   display: grid; place-items: center;
-  color: #fff; font-size: 15px; font-weight: 700;
+  color: #fff;
+  font-family: ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif;
+  font-size: 13px; font-weight: 800; line-height: 1;
+  letter-spacing: 0.02em;
+  text-indent: 0.02em;
 }
 .spacer { flex: 1; }
 
