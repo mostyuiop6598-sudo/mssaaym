@@ -23,6 +23,28 @@ npm run build
 npm run start
 ```
 
+## النشر (Deploy)
+
+الموقع منشور على استضافتين، وكل واحدة بتتبني بـbase path مختلف:
+
+| الاستضافة | اللينك | إزاي بتتنشر |
+| --- | --- | --- |
+| GitHub Pages | https://mostyuiop6598-sudo.github.io/mssaaym/ | أوتوماتيك مع كل push على `main` — `.github/workflows/deploy.yml`، والبناء بـ`NEXT_PUBLIC_BASE_PATH=/mssaaym` |
+| Cloudflare Workers | https://mssaaym.mostyuiop6598.workers.dev | أوتوماتيك مع كل push على `main` — `.github/workflows/deploy-cloudflare.yml` (محتاج الـsecrets `CLOUDFLARE_API_TOKEN` و`CLOUDFLARE_ACCOUNT_ID` في إعدادات الريبو) |
+
+**مهم:** Cloudflare مش مربوط بالريبو من لوحة Cloudflare (مفيش Git integration)، فالنشر عليه بيتم من الـGitHub Action اللي فوق. لو الـAction فشل أو نشرت يدوي، اتأكد إن النسختين الاتنين اتحدّثوا.
+
+### نشر يدوي على Cloudflare
+```bash
+npm ci
+NEXT_PUBLIC_BASE_PATH= npm run build   # لازم basePath تبقى فاضية
+npx wrangler deploy                    # بيقرأ الإعدادات من wrangler.jsonc (assets → ./out)
+```
+لو محتاج توكن صريح: `CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=f5f072a4e235f56aac988ab5b46de3cf npx wrangler deploy`.
+
+### نشر يدوي على GitHub Pages
+مش محتاج أمر: أي push على `main` بيشغّل الـworkflow. تقدر تشغّله يدوي من تبويب Actions → «Deploy to GitHub Pages» → Run workflow.
+
 ## البنية
 ```
 app/                 صفحات التطبيق (layout, page, globals.css)
