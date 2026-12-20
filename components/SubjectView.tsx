@@ -3,13 +3,16 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { Question, Subject, SubjectFile } from '@/data/types';
-import { icons, PlayIcon } from './Icons';
+import { PlayIcon } from './Icons';
 import { asset } from '@/lib/asset';
 import PdfViewer from './PdfViewer';
 
-type Tab = 'lessons' | 'files' | 'read' | 'quiz';
-
 const LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ'];
+
+/** "57 د" — the lecture's video length, kept honest (minutes only in the data). */
+function minutes(m?: number) {
+  return m ? `${m} د` : '';
+}
 
 function Quiz({ questions, tint }: { questions: Question[]; tint: string }) {
   const [index, setIndex] = useState(0);
@@ -73,9 +76,7 @@ function Quiz({ questions, tint }: { questions: Question[]; tint: string }) {
         <h2>
           {score} من {questions.length}
         </h2>
-        <p>
-          {pct >= 80 ? 'مستوى ممتاز — المادة مستقرة معاك.' : pct >= 50 ? 'كويس، بس فيه نقط محتاجة مراجعة.' : 'ارجع للمراجعة الأول وبعدين جرّب تاني.'}
-        </p>
+        <p>{pct >= 80 ? 'مستوى ممتاز — المادة مستقرة معاك.' : pct >= 50 ? 'كويس، بس فيه نقط محتاجة مراجعة.' : 'ارجع للمراجعة الأول وبعدين جرّب تاني.'}</p>
         <button className="btn" onClick={restart} type="button">
           جرّب تاني
         </button>
@@ -100,14 +101,7 @@ function Quiz({ questions, tint }: { questions: Question[]; tint: string }) {
       </div>
 
       <AnimatePresence mode="wait">
-        <motion.div
-          key={index}
-          className="qcard"
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.22 }}
-        >
+        <motion.div key={index} className="qcard" initial={false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.22 }}>
           <div className="qmeta">
             <span className="chip">{q.type === 'mcq' ? 'اختيار من متعدد' : 'صح أو خطأ'}</span>
           </div>
@@ -122,14 +116,7 @@ function Quiz({ questions, tint }: { questions: Question[]; tint: string }) {
                 else if (i === picked) state = 'wrong';
               }
               return (
-                <button
-                  key={i}
-                  type="button"
-                  className="option"
-                  data-state={state}
-                  onClick={() => check(i)}
-                  aria-pressed={picked === i}
-                >
+                <button key={i} type="button" className="option" data-state={state} onClick={() => check(i)} aria-pressed={picked === i}>
                   <span className="key">{q.type === 'mcq' ? LETTERS[i] : i === 0 ? '✓' : '✗'}</span>
                   <span>{opt}</span>
                 </button>
@@ -140,9 +127,7 @@ function Quiz({ questions, tint }: { questions: Question[]; tint: string }) {
           {checked && (
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
               <div className="explain">
-                <strong style={{ color: isCorrect ? '#0b8a3e' : '#d70015' }}>
-                  {isCorrect ? 'إجابة صحيحة. ' : 'الإجابة الصح: '}
-                </strong>
+                <strong style={{ color: isCorrect ? '#0b8a3e' : '#d70015' }}>{isCorrect ? 'إجابة صحيحة. ' : 'الإجابة الصح: '}</strong>
                 {!isCorrect && q.type === 'mcq' && <span>{q.options[q.answer]} — </span>}
                 {!isCorrect && q.type === 'tf' && <span>{q.answer ? 'صح' : 'خطأ'} — </span>}
                 {q.explain ? q.explain : 'راجع المحاضرة المرتبطة بالسؤال ده.'}
@@ -160,102 +145,17 @@ function Quiz({ questions, tint }: { questions: Question[]; tint: string }) {
   );
 }
 
-
-
-
-function DocIcon() {
-  return (
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M7 3.5h6.5L19 9v11.5H7z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-      <path d="M13 3.8V9h5" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-      <path d="M9.6 13.2h5M9.6 16.2h3.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function WaveIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M4 12v1M8 8v8M12 5v14M16 8v8M20 11v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function Extras({ subject, onOpen }: { subject: Subject; onOpen: (src: string, title: string) => void }) {
-  const parts = subject.audio ?? [
-    { label: 'الجزء ١' }, { label: 'الجزء ٢' }, { label: 'الجزء ٣' }, { label: 'الجزء ٤' },
-  ];
-  return (
-    <div className="extras">
-      <section className="extra glass" style={{ ['--c1' as string]: subject.tint, ['--c2' as string]: subject.tint2 } as React.CSSProperties}>
-        <div className="extra-head">
-          <span className="extra-ico"><DocIcon /></span>
-          <div>
-            <b>ملخص PDF — باك المراجعة</b>
-            <span>كل محاضرات المادة ونقاطها في ملف واحد، جاهز للتحميل أو الطباعة.</span>
-          </div>
-        </div>
-        <div className="extra-actions">
-          <a className="btn" href={asset(subject.summaryPdf ?? subject.pdf)} download>
-            تحميل PDF
-          </a>
-          <a
-            className="btn ghost"
-            href={asset(subject.summaryPdf ?? subject.pdf)}
-            onClick={(e) => {
-              e.preventDefault();
-              onOpen(subject.summaryPdf ?? subject.pdf, `ملخص ${subject.name} — PDF`);
-            }}
-          >
-            افتح قبل ما تحمّل
-          </a>
-        </div>
-      </section>
-
-      <section className="extra glass" style={{ ['--c1' as string]: subject.tint, ['--c2' as string]: subject.tint2 } as React.CSSProperties}>
-        <div className="extra-head">
-          <span className="extra-ico wave">
-            <WaveIcon />
-          </span>
-          <div>
-            <b>الملخصات الصوتية</b>
-            <span>أربع أجزاء تسمعها في أي وقت، من غير ما تقرا.</span>
-          </div>
-        </div>
-        <div className="audio-list">
-          {parts.map((p, i) => (
-            <div className={p.src ? 'audio-row ready' : 'audio-row'} key={i}>
-              <span className="audio-n">{i + 1}</span>
-              <div className="audio-meta">
-                <b>{p.label}</b>
-                <span>{p.src ? p.dur ? `مدة الجزء ${p.dur}` : 'جاهز للاستماع' : 'الصوت هيتضاف هنا قريب'}</span>
-              </div>
-              {p.src ? (
-                <audio className="audio-player" controls preload="metadata" src={asset(p.src)} />
-              ) : (
-                <span className="audio-ph">
-                  <WaveIcon />
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-    </div>
-  );
-}
-
 function FileReader({ file, subject, onBack }: { file: SubjectFile; subject: Subject; onBack: () => void }) {
   return (
     <div className="stack">
-      <button type="button" className="back" onClick={onBack} style={{ background: 'none', border: 0, cursor: 'pointer', padding: 0 }}>
+      <button type="button" className="back" onClick={onBack} style={{ background: 'none', border: 0, cursor: 'pointer', padding: 0, color: 'var(--ink-3)' }}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         كل ملفات المادة
       </button>
-      <div className="file-head glass">
-        <span className="file-kind" style={{ background: `linear-gradient(135deg, ${subject.tint}, ${subject.tint2})` }}>
+      <div className="file-head">
+        <span className="file-kind" style={{ background: subject.color }}>
           {file.kind === 'bank' ? 'بنك' : file.kind === 'book' ? 'كتاب' : 'محاضرة'}
         </span>
         <h2>{file.title}</h2>
@@ -263,23 +163,25 @@ function FileReader({ file, subject, onBack }: { file: SubjectFile; subject: Sub
       </div>
 
       {file.useQuiz ? (
-        <div className="lecture">
-          <div className="reader-article" style={{ padding: 0, background: 'none', border: 0, boxShadow: 'none' }}>
-            {(file.questions ?? subject.quiz).map((q, i) => (
-              <div className="qa" key={i}>
-                <p className="qq">{i + 1}. {q.q}</p>
-                <p className="aa">الإجابة: {q.type === 'mcq' ? `${LETTERS[q.answer]} — ${q.options[q.answer]}` : q.answer ? 'صح' : 'خطأ'}</p>
-                {q.explain && <p className="rr">{q.explain}</p>}
-              </div>
-            ))}
-          </div>
+        <div>
+          {(file.questions ?? subject.quiz).map((q, i) => (
+            <div className="qa" key={i}>
+              <p className="qq">
+                {i + 1}. {q.q}
+              </p>
+              <p className="aa">الإجابة: {q.type === 'mcq' ? `${LETTERS[q.answer]} — ${q.options[q.answer]}` : q.answer ? 'صح' : 'خطأ'}</p>
+              {q.explain && <p className="rr">{q.explain}</p>}
+            </div>
+          ))}
         </div>
       ) : (
         file.sections.map((sec, i) => (
-          <section className="file-sec glass" key={i}>
+          <section className="file-sec" key={i}>
             <h3>{sec.h}</h3>
             <ul className="points">
-              {sec.b.map((b, j) => <li key={j}>{b}</li>)}
+              {sec.b.map((b, j) => (
+                <li key={j}>{b}</li>
+              ))}
             </ul>
           </section>
         ))
@@ -289,219 +191,211 @@ function FileReader({ file, subject, onBack }: { file: SubjectFile; subject: Sub
 }
 
 export default function SubjectView({ subject }: { subject: Subject }) {
-  const [tab, setTab] = useState<Tab>('lessons');
-  const [openLecture, setOpenLecture] = useState<number | null>(1);
+  const [mode, setMode] = useState<'page' | 'quiz'>('page');
+  const [openLec, setOpenLec] = useState<number | null>(1);
+  const [allQuestions, setAllQuestions] = useState(false);
   const [openFile, setOpenFile] = useState<string | null>(null);
   const [viewer, setViewer] = useState<{ src: string; title: string } | null>(null);
 
-  const tabs: { id: Tab; label: string }[] = [
-    { id: 'lessons', label: 'الدروس' },
-    { id: 'files', label: 'الملفات' },
-    { id: 'read', label: 'المراجعة' },
-    { id: 'quiz', label: `الاختبار (${subject.quiz.length})` },
-  ];
+  const full = { src: subject.pdf, title: `الكتاب الكامل — ${subject.name}` };
+  const summary = { src: subject.summaryPdf ?? subject.pdf, title: `ملخص ${subject.name}` };
+  const firstVideo = subject.lectures.flatMap((l) => l.videos)[0];
 
   return (
-    <>
-      <section className="sub-hero">
-        <a className="back" href={asset('/')}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          كل المواد
-        </a>
-        <div className="sub-title">
-          <span className="sub-emoji" aria-hidden="true" style={{ color: subject.tint }}>
-            {(() => {
-              const Icon = icons[subject.icon];
-              return <Icon size={26} />;
-            })()}
-          </span>
+    <div style={{ ['--c' as string]: subject.color } as React.CSSProperties}>
+      <section className="sub-band">
+        <div className="wrap">
+          <a className="back" href={asset('/')}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            كل المواد
+          </a>
           <h1>{subject.name}</h1>
+          <p className="lede">{subject.blurb}</p>
         </div>
-        <p className="lede" style={{ marginTop: 10 }}>
-          {subject.blurb}
-        </p>
       </section>
 
-      <div className="tabs" role="tablist" aria-label="أقسام المادة">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            aria-selected={tab === t.id}
-            data-active={tab === t.id}
-            className="tab"
-            type="button"
-            onClick={() => setTab(t.id)}
-          >
-            {tab === t.id && (
-              <motion.span
-                layoutId="tab-pill"
-                className="tab-pill"
-                style={{ inset: '5px 5px 5px 5px', background: `linear-gradient(120deg, ${subject.tint}, ${subject.tint2})` }}
-                transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-              />
-            )}
-            <span style={{ position: 'relative', zIndex: 1 }}>{t.label}</span>
-          </button>
-        ))}
-      </div>
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={tab}
-          initial={false}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.22 }}
-        >
-          {tab === 'lessons' && (
-            <div className="stack">
-              {subject.lectures.map((l) => (
-                <article className="lecture" key={l.n}>
-                  <div className="lecture-head">
-                    <span className="num" style={{ background: `linear-gradient(135deg, ${subject.tint}, ${subject.tint2})` }}>
-                      {l.n}
-                    </span>
-                    <div>
-                      <h3>{l.title}</h3>
-                      <div className="topic">{l.topic}</div>
-                    </div>
-                  </div>
-                  <p>{l.summary}</p>
-                  <ul className="points">
-                    {l.points.map((p, i) => (
-                      <li key={i}>{p}</li>
-                    ))}
-                  </ul>
-                  <div className="videos">
-                    {l.videos.map((v) => (
-                      <a key={v.url + v.title} className="video-link" href={v.url} target="_blank" rel="noreferrer noopener">
-                        <PlayIcon />
-                        <span>{v.title}</span>
-                        <span style={{ color: 'var(--ink-3)', fontWeight: 500 }}>· {v.channel}</span>
-                      </a>
-                    ))}
-                  </div>
-                </article>
-              ))}
+      <div className="wrap page-body">
+        {mode === 'quiz' ? (
+          <section className="block">
+            <div className="quiz-top" style={{ marginBottom: 14 }}>
+              <h2 style={{ margin: 0, fontSize: 19, fontWeight: 800 }}>امتحان {subject.name}</h2>
+              <button className="btn ghost sm" type="button" onClick={() => setMode('page')}>
+                رجوع للمادة
+              </button>
             </div>
-          )}
+            <Quiz questions={subject.quiz} tint={subject.color} />
+          </section>
+        ) : (
+          <>
+            <div className="cards3">
+              <button className="paper" type="button" onClick={() => setViewer(full)}>
+                <span>
+                  <b>الكتاب الكامل</b>
+                  <span className="pages">PDF · {subject.pages.full} صفحة</span>
+                </span>
+                <span className="paper-act">
+                  اقرأ الآن
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </button>
 
-          {tab === 'files' && (
-            subject.files.length === 0 ? (
-              <div className="lecture">
-                <p>ملفات المادة دي لسه بتتجهز — هتظهر هنا كل ملف لوحده (الكتاب، المحاضرات، بنك الأسئلة).</p>
-              </div>
-            ) : openFile ? (
-              <FileReader
-                file={subject.files.find((f) => f.id === openFile) ?? subject.files[0]}
-                subject={subject}
-                onBack={() => setOpenFile(null)}
-              />
-            ) : (
-              <div className="stack">
-                <Extras subject={subject} onOpen={(src, title) => setViewer({ src, title })} />
-                <div className="file-grid">
-                  {subject.files.map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      className="file-btn"
-                      onClick={() => setOpenFile(f.id)}
-                      style={{ ['--c1' as string]: subject.tint, ['--c2' as string]: subject.tint2 } as React.CSSProperties}
-                    >
-                      <span className="file-btn-kind">{f.kind === 'bank' ? 'بنك أسئلة' : f.kind === 'book' ? 'كتاب' : 'محاضرة'}</span>
-                      <span className="file-btn-label">{f.label}</span>
-                      <span className="file-btn-title">{f.title}</span>
-                    </button>
+              <button className="paper" type="button" onClick={() => setViewer(summary)}>
+                <span>
+                  <b>الملخص</b>
+                  <span className="pages">PDF · {subject.pages.summary} صفحة</span>
+                </span>
+                <span className="paper-act">
+                  اقرأ الآن
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </button>
+
+              {firstVideo && (
+                <a className="video-card" href={firstVideo.url} target="_blank" rel="noreferrer noopener">
+                  <span className="video-thumb">
+                    <span className="play" aria-hidden="true">
+                      <PlayIcon size={18} />
+                    </span>
+                  </span>
+                  <span className="video-cap">
+                    <b>شرح المادة بالفيديو</b>
+                    <span>{firstVideo.channel}</span>
+                    <span>{minutes(firstVideo.minutes)} · افتح على يوتيوب</span>
+                  </span>
+                </a>
+              )}
+            </div>
+
+            <section className="block">
+              <h2>المحاضرات</h2>
+              <p className="hint">{subject.lectures.length} محاضرة — افتح أي واحدة تشوف ملخصها ونقطها والفيديوهات.</p>
+              <ul className="lec-list">
+                {subject.lectures.map((l) => {
+                  const open = openLec === l.n;
+                  return (
+                    <li className="lec" key={l.n}>
+                      <button className="lec-row" type="button" onClick={() => setOpenLec(open ? null : l.n)} aria-expanded={open}>
+                        <span className="lec-n">{l.n}</span>
+                        <span className="lec-name">
+                          {l.title}
+                          <span className="lec-topic">{l.topic}</span>
+                        </span>
+                        <span className="lec-dur">{minutes(l.videos[0]?.minutes)}</span>
+                      </button>
+                      {open && (
+                        <motion.div className="lec-body" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} style={{ overflow: 'hidden' }}>
+                          <p>{l.summary}</p>
+                          <ul className="points">
+                            {l.points.map((p, i) => (
+                              <li key={i}>{p}</li>
+                            ))}
+                          </ul>
+                          <div className="videos">
+                            {l.videos.map((v) => (
+                              <a key={v.url + v.title} className="video-link" href={v.url} target="_blank" rel="noreferrer noopener">
+                                <PlayIcon />
+                                <span>{v.title}</span>
+                                <span className="ch">· {v.channel}</span>
+                              </a>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+
+            {subject.audio && subject.audio.length > 0 && (
+              <section className="block">
+                <h2>الملخصات الصوتية</h2>
+                <p className="hint">أربع أجزاء تسمعها في أي وقت — من غير ما تقرا.</p>
+                <div className="audio-list">
+                  {subject.audio.map((p, i) => (
+                    <div className="audio-row" key={i}>
+                      <span className="audio-n">{i + 1}</span>
+                      <div className="audio-meta">
+                        <b>{p.label}</b>
+                        <span>{p.dur ? `مدة الجزء ${p.dur}` : 'جاهز للاستماع'}</span>
+                      </div>
+                      {p.src && <audio className="audio-player" controls preload="metadata" src={asset(p.src)} />}
+                    </div>
                   ))}
                 </div>
-              </div>
-            )
-          )}
+              </section>
+            )}
 
-          {tab === 'read' && (
-            <div className="stack">
-              <div className="reader-bar">
+            <section className="exam">
+              <div className="exam-txt">
+                <h3>امتحان المادة</h3>
+                <p>
+                  {subject.quiz.length} سؤال من كل المحاضرات، وكل إجابة معاها تفسير — تقدر تمتحن نفسك أو تشوف كل
+                  الأسئلة وإجاباتها.
+                </p>
+              </div>
+              <div className="exam-actions">
+                <button className="btn red" type="button" onClick={() => setMode('quiz')}>
+                  ابدأ الامتحان
+                </button>
+                <button className="btn ghost" type="button" onClick={() => setAllQuestions((v) => !v)}>
+                  {allQuestions ? 'اخفِ الأسئلة' : `كل الأسئلة (${subject.quiz.length})`}
+                </button>
+              </div>
+            </section>
+
+            {allQuestions && (
+              <section className="block">
+                <h2>كل الأسئلة والإجابات</h2>
+                <p className="hint">{subject.quiz.length} سؤال — الإجابة الصح وتفسيرها تحت كل سؤال.</p>
                 <div>
-                  <b>ملخص المادة كامل — PDF</b>
-                  <br />
-                  <span>نسخة منسّقة للقراءة أو الطباعة، فيها كل محاضرة وأسئلتها.</span>
-                </div>
-                <a
-                  className="btn"
-                  href={asset(subject.pdf)}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setViewer({ src: subject.pdf, title: `الكتاب الكامل — ${subject.name}` });
-                  }}
-                >
-                  افتح الـ PDF
-                </a>
-              </div>
-
-              {subject.lectures.map((l) => {
-                const open = openLecture === l.n;
-                return (
-                  <div className="lecture" key={l.n}>
-                    <button
-                      type="button"
-                      className="lecture-head"
-                      onClick={() => setOpenLecture(open ? null : l.n)}
-                      style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', width: '100%', textAlign: 'start' }}
-                      aria-expanded={open}
-                    >
-                      <span className="num" style={{ background: `linear-gradient(135deg, ${subject.tint}, ${subject.tint2})` }}>
-                        {l.n}
-                      </span>
-                      <div style={{ flex: 1 }}>
-                        <h3>{l.title}</h3>
-                        <div className="topic">{l.topic}</div>
-                      </div>
-                      <span style={{ color: 'var(--ink-3)', fontSize: 18 }} aria-hidden="true">
-                        {open ? '−' : '+'}
-                      </span>
-                    </button>
-                    {open && (
-                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} style={{ overflow: 'hidden' }}>
-                        <p>{l.summary}</p>
-                        <ul className="points">
-                          {l.points.map((p, i) => (
-                            <li key={i}>{p}</li>
-                          ))}
-                        </ul>
-                      </motion.div>
-                    )}
-                  </div>
-                );
-              })}
-
-              <div className="lecture">
-                <h3 style={{ marginBottom: 10 }}>الأسئلة والإجابات</h3>
-                <div className="reader-article" style={{ padding: 0, background: 'none', border: 0, boxShadow: 'none' }}>
                   {subject.quiz.map((q, i) => (
                     <div className="qa" key={i}>
                       <p className="qq">
                         {i + 1}. {q.q}
                       </p>
-                      <p className="aa">
-                        الإجابة: {q.type === 'mcq' ? `${LETTERS[q.answer]} — ${q.options[q.answer]}` : q.answer ? 'صح' : 'خطأ'}
-                      </p>
+                      <p className="aa">الإجابة: {q.type === 'mcq' ? `${LETTERS[q.answer]} — ${q.options[q.answer]}` : q.answer ? 'صح' : 'خطأ'}</p>
                       {q.explain && <p className="rr">{q.explain}</p>}
                     </div>
                   ))}
                 </div>
-              </div>
-            </div>
-          )}
+              </section>
+            )}
 
-          {tab === 'quiz' && <Quiz questions={subject.quiz} tint={subject.tint} />}
-        </motion.div>
-      </AnimatePresence>
+            {subject.files.length > 0 && (
+              <section className="block">
+                <h2>ملفات المادة</h2>
+                <p className="hint">الكتاب والمحاضرات وبنك الأسئلة — مكتوبة ومقسّمة.</p>
+                {openFile ? (
+                  <FileReader
+                    file={subject.files.find((f) => f.id === openFile) ?? subject.files[0]}
+                    subject={subject}
+                    onBack={() => setOpenFile(null)}
+                  />
+                ) : (
+                  <div className="file-grid">
+                    {subject.files.map((f) => (
+                      <button key={f.id} type="button" className="file-btn" onClick={() => setOpenFile(f.id)}>
+                        <span className="file-btn-kind">{f.kind === 'bank' ? 'بنك أسئلة' : f.kind === 'book' ? 'كتاب' : 'محاضرة'}</span>
+                        <span className="file-btn-label">{f.label}</span>
+                        <span className="file-btn-title">{f.title}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+          </>
+        )}
+      </div>
 
       {viewer && <PdfViewer src={viewer.src} title={viewer.title} onClose={() => setViewer(null)} />}
-    </>
+    </div>
   );
 }

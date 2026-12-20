@@ -30,7 +30,7 @@ export default function ThemeToggle() {
   }
 
   return (
-    <button className="icon-btn" onClick={toggle} type="button" aria-label="تبديل الوضع الليلي">
+    <button className="icon-btn theme-btn" onClick={toggle} type="button" aria-label="تبديل الوضع الليلي">
       {dark ? <SunIcon /> : <MoonIcon />}
       <span>{dark ? 'نهاري' : 'ليلي'}</span>
     </button>

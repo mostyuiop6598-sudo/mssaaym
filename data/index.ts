@@ -16,6 +16,8 @@ export const subjects: Subject[] = [
     tint: '#00b894',
     tint2: '#0ea5e9',
     icon: 'scale',
+    color: '#1f9d63',
+    pages: { full: 31, summary: 10 },
     pdf: '/pdf/services.pdf',
     summaryPdf: '/pdf/summary-services.pdf',
     audio: [
@@ -38,6 +40,8 @@ export const subjects: Subject[] = [
     tint: '#7c3aed',
     tint2: '#db2777',
     icon: 'trend',
+    color: '#d99b21',
+    pages: { full: 64, summary: 11 },
     pdf: '/pdf/investment.pdf',
     summaryPdf: '/pdf/summary-investment.pdf',
     audio: [
@@ -60,6 +64,8 @@ export const subjects: Subject[] = [
     tint: '#f59e0b',
     tint2: '#ef4444',
     icon: 'chart',
+    color: '#2f6fe0',
+    pages: { full: 13, summary: 11 },
     pdf: '/pdf/macro.pdf',
     summaryPdf: '/pdf/summary-macro.pdf',
     audio: [
@@ -82,6 +88,8 @@ export const subjects: Subject[] = [
     tint: '#2563eb',
     tint2: '#06b6d4',
     icon: 'db',
+    color: '#e03e2f',
+    pages: { full: 18, summary: 9 },
     pdf: '/pdf/databases.pdf',
     summaryPdf: '/pdf/summary-databases.pdf',
     audio: [
@@ -104,6 +112,8 @@ export const subjects: Subject[] = [
     tint: '#e11d48',
     tint2: '#f97316',
     icon: 'code',
+    color: '#8b5cf6',
+    pages: { full: 15, summary: 7 },
     pdf: '/pdf/java.pdf',
     summaryPdf: '/pdf/summary-java.pdf',
     audio: [

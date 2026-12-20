@@ -52,8 +52,12 @@ export type Subject = {
   tint: string;
   tint2: string;
   icon: string;
+  /** solid book colour used across the shelf and the subject page */
+  color: string;
   pdf: string;
   summaryPdf?: string;
+  /** real page counts of the two PDFs, shown on the subject page */
+  pages: { full: number; summary: number };
   audio?: { label: string; src?: string; dur?: string }[];
   lectures: Lecture[];
   quiz: Question[];

@@ -29,6 +29,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ar" dir="rtl" className={notoArabic.variable}>
       <body>
+      <script
+        dangerouslySetInnerHTML={{
+          __html:
+            "try{document.documentElement.dataset.page=location.pathname.indexOf('/subjects/')>-1?'inner':'home';}catch(e){document.documentElement.dataset.page='inner';}",
+        }}
+      />
+
         <div className="aura" aria-hidden="true">
           <span />
           <span />
