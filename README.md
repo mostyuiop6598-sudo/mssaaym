@@ -1,63 +1,37 @@
-# ابن EST — مكتبة المواد الدراسية
+# ابن EST — تطبيق أندرويد لمكتبة المواد الدراسية
 
-موقع مراجعة عربي (RTL) لخمس مواد دراسية، مبني بـ Next.js 15 + React 19 + TypeScript، بواجهة زجاجية (glassmorphism) وتدرجات لونية، ووضع ليلي ونهاري.
+تطبيق أندرويد عربي (RTL) مبني بـ **Kotlin + Jetpack Compose + Material 3** لخمس مواد دراسية، مع العمل بدون إنترنت لكل الكتب والملخصات والصوتيات والاختبارات.
 
-## المحتوى
-- خمس مواد: اقتصاديات الخدمات العامة، مبادئ الاستثمار، اقتصاد كلي، قواعد البيانات، تصميم برامج الحاسب الآلي.
-- لكل مادة: ملخص كل محاضرة + نقاط أساسية + روابط شرح على يوتيوب.
-- لكل مادة ملفات مستقلة تُقرأ لوحدها: الكتاب، المحاضرات، بنوك الأسئلة، المقالي والمصفوفات.
-- بنوك أسئلة تفاعلية (اختيار من متعدد + صح/خطأ) مع الإجابات.
-- ملخص PDF لكل مادة (باك المراجعة) + مشغّل صوتي لأربع أجزاء لكل مادة.
-- وضع ليلي/نهاري محفوظ.
+## المحتوى والمميزات
+- **خمس مواد دراسية** بنفس التصميم والألوان: اقتصاديات الخدمات العامة، مبادئ الاستثمار، اقتصاد كلي، قواعد البيانات، تصميم برامج الحاسب الآلي.
+- **33 محاضرة** قابلة للتوسيع مع الملخص والنقاط الأساسية وروابط الشرح على يوتيوب.
+- **عارض PDF مدمج** (عبر `PdfRenderer`) للكتاب الكامل والملخص لكل مادة مع التكبير والتصغير، التنقل بين الصفحات، المشاركة، والفتح في تطبيق خارجي.
+- **20 ملخص صوتي (MP3)** مدمج داخل التطبيق للعمل أوفلاين مع مشغّل صوتي مدمج وشريط تقديم/تأخير.
+- **492 سؤال تفاعلي** (اختيار من متعدد + صح/خطأ) مع تفسير الإجابات، إعادة الترتيب العشوائي، وحلقة النتيجة النهائية، بالإضافة لعرض كل الأسئلة وإجاباتها.
+- **ملفات المادة المكتوبة**: الكتب والمحاضرات وبنوك الأسئلة مقسّمة وجاهزة للقراءة داخل التطبيق.
+- **وضع ليلي ونهاري محفوظ** لصفحات المواد عبر `DataStore Preferences` (مع بقاء الصفحة الرئيسية داكنة كما في التصميم الأصلي).
 
-## التشغيل محليًا
-```bash
-npm install
-npm run dev
+## البنية الأساسية
 ```
-ثم افتح http://localhost:3000
+app/src/main/
+├── assets/
+│   ├── audio/        20 ملف MP3 للملخصات الصوتية
+│   ├── data/         subjects.json (كامل بيانات المواد والأسئلة)
+│   └── pdf/          10 ملفات PDF (الكتب الكاملة والملخصات)
+├── java/com/example/
+│   ├── data/         Models, StudyRepository, ThemePreferences
+│   ├── ui/
+│   │   ├── components/  TopBar, PdfViewerDialog, QuizSection, FileReaderView
+│   │   ├── screens/     HomeScreen, SubjectScreen
+│   │   ├── theme/       Theme.kt (RTL + NotoSansArabic)
+│   │   ├── AudioPlayerController.kt
+│   │   └── MainViewModel.kt
+│   └── MainActivity.kt
+└── res/
+    ├── font/         Noto Sans Arabic (Regular, SemiBold, Bold)
+    └── mipmap-*/     أيقونة التطبيق المخصصة (Adaptive Icon)
+```
 
 ## البناء
-```bash
-npm run build
-npm run start
-```
-
-## النشر (Deploy)
-
-الموقع منشور على استضافتين، وكل واحدة بتتبني بـbase path مختلف:
-
-| الاستضافة | اللينك | إزاي بتتنشر |
-| --- | --- | --- |
-| GitHub Pages | https://mostyuiop6598-sudo.github.io/mssaaym/ | أوتوماتيك مع كل push على `main` — `.github/workflows/deploy.yml`، والبناء بـ`NEXT_PUBLIC_BASE_PATH=/mssaaym` |
-| Cloudflare Workers | https://mssaaym.mostyuiop6598.workers.dev | أوتوماتيك مع كل push على `main` — `.github/workflows/deploy-cloudflare.yml` (محتاج الـsecrets `CLOUDFLARE_API_TOKEN` و`CLOUDFLARE_ACCOUNT_ID` في إعدادات الريبو) |
-
-**مهم:** Cloudflare مش مربوط بالريبو من لوحة Cloudflare (مفيش Git integration)، فالنشر عليه بيتم من الـGitHub Action اللي فوق. لو الـAction فشل أو نشرت يدوي، اتأكد إن النسختين الاتنين اتحدّثوا.
-
-### نشر يدوي على Cloudflare
-```bash
-npm ci
-NEXT_PUBLIC_BASE_PATH= npm run build   # لازم basePath تبقى فاضية
-npx wrangler deploy                    # بيقرأ الإعدادات من wrangler.jsonc (assets → ./out)
-```
-لو محتاج توكن صريح: `CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=f5f072a4e235f56aac988ab5b46de3cf npx wrangler deploy`.
-
-### نشر يدوي على GitHub Pages
-مش محتاج أمر: أي push على `main` بيشغّل الـworkflow. تقدر تشغّله يدوي من تبويب Actions → «Deploy to GitHub Pages» → Run workflow.
-
-## البنية
-```
-app/                 صفحات التطبيق (layout, page, globals.css)
-app/subjects/[slug]/ صفحة المادة الواحدة
-components/          SubjectView, SubjectGrid, ThemeToggle, Icons
-data/                بيانات المواد: types, services, investment, macro, db, java, index
-public/fonts/        خط Noto Sans Arabic
-public/pdf/          ملخصات PDF لكل مادة
-public/audio/        الأجزاء الصوتية لكل مادة (mp3)
-```
-
-## ملاحظة عن الصوت
-مجلد `public/audio` فيه ٢٠ ملف mp3 (٤ أجزاء × ٥ مواد). لو نزّلت النسخة اللي من غير صوت، حط الملفات بنفس الأسماء: `services-1..4.mp3`، `macro-1..4.mp3`، `inv-1..4.mp3`، `db-1..4.mp3`، `java-1..4.mp3`.
-
-## الحقوق
-المحتوى مبني من محاضرات وبنوك أسئلة الطالب. الفيديوهات شرح عربي من يوتيوب (روابط خارجية). الموقع للاستخدام الشخصي في المراجعة.
+- JDK 21, Gradle 9.3.1, AGP 9.1.1, Android SDK 36 (`minSdk 24`)
+- ملف APK الناتج: `app/build/outputs/apk/debug/app-debug.apk`
